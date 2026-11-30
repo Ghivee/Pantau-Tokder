@@ -22,6 +22,7 @@ const KATALOG = [
     { k: 'master_konten_lihat', nama: 'Melihat konten' },
     { k: 'master_konten_kelola', nama: 'Mengelola konten' },
     { k: 'master_kas_catat', nama: 'Mencatat kas harian' },
+    { k: 'master_dasbor_jual', nama: 'Melihat dashboard penjualan (pcs dan omzet)' },
   ] },
 ];
 const KUNCI = KATALOG.flatMap((g) => g.butir.map((b) => b.k));
@@ -33,6 +34,7 @@ const MASTER = {
   master_konten_lihat: 'konten_lihat',
   master_konten_kelola: 'konten_kelola',
   master_kas_catat: 'kas_catat',
+  master_dasbor_jual: 'dasbor_jual',
 };
 
 // Aturan lama (jabatan) yang hanya dipakai sebagai nilai awal.
@@ -56,7 +58,8 @@ function awal(peran, lihatUang) {
   o.web_pantau = true;
   o.web_master = true;
   o.web_telprom = true;
-  for (const k of Object.keys(MASTER)) o[k] = k !== 'master_kas_catat';
+  // Kas dan dashboard penjualan (berisi omzet) hanya berlaku bila pemilik mencentangnya.
+  for (const k of Object.keys(MASTER)) o[k] = !['master_kas_catat', 'master_dasbor_jual'].includes(k);
   return o;
 }
 
