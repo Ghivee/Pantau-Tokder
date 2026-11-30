@@ -35,9 +35,9 @@ export const beranda = () => (me() && MENU_LENGKAP ? 'hari-ini' : 'rangkuman');
 
 // The menu in groups, ordered by what each role uses most. The bottom bar on phones shows the first four.
 export function menuGroups() {
-  // Tampilan ringkas: Rangkuman, Upload, Presensi di bilah bawah; Tim, Gaji, Pengaturan, Akun saya di Menu. Izin & klaim dibuka
+  // Tampilan ringkas: Rangkuman dan Presensi di bilah bawah; Tim, Gaji, Pengaturan, Akun saya di Menu. Izin & klaim dibuka
   // dari Presensi, Akses dari Tim, Jejak dari Pengaturan. Halaman lain tidak dihapus; set MENU_LENGKAP = true untuk menampilkannya.
-  if (!MENU_LENGKAP) return [{ label: 'Menu', ids: ['rangkuman', 'sosmed', 'presensi', 'karyawan', 'gaji', 'pengaturan', 'akun'] }];
+  if (!MENU_LENGKAP) return [{ label: 'Menu', ids: ['rangkuman', 'presensi', 'karyawan', 'gaji', 'pengaturan', 'akun'] }];
   if (me()) return [
     { label: 'Kerja saya', ids: ['hari-ini', 'harian', 'performa', 'presensi', 'pengajuan', 'gaji'] },
     { label: 'Channel', ids: ['rangkuman', 'saran', 'affiliate', 'sosmed', 'tren', 'analytics', 'konten', 'identifikasi'] },
@@ -50,7 +50,7 @@ export function menuGroups() {
   ];
 }
 
-export const TABS = () => (!MENU_LENGKAP ? ['rangkuman', 'presensi', 'sosmed'] : me() ? ['hari-ini', 'presensi', 'performa', 'pengajuan'] : ['rangkuman', 'harian', 'pengajuan', 'gaji']);
+export const TABS = () => (!MENU_LENGKAP ? ['rangkuman', 'presensi'] : me() ? ['hari-ini', 'presensi', 'performa', 'pengajuan'] : ['rangkuman', 'harian', 'pengajuan', 'gaji']);
 
 export const routeLabel = (r) => (me() && r.id === 'harian' ? 'Harian saya' : me() && r.id === 'performa' ? 'Performa saya' : me() && r.id === 'konten' ? 'Video channel' : r.label);
 
