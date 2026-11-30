@@ -91,6 +91,17 @@ test('mengubah izin Via: tersimpan penuh di Pantau dan diselaraskan ke Master', 
   assert.equal(updates[0][1].upload, true, 'izin Pantau awal ikut disimpan');
 });
 
+test('dashboard penjualan: dicentang pemilik ikut dikirim ke Office, dan tetap ada saat izin lain diubah', async () => {
+  sesi = { tipe: 'admin' }; tulis.length = 0;
+  assert.equal((await put('/api/akses/1', { kunci: 'master_dasbor_jual', nilai: true })).status, 200);
+  assert.ok(tulis.at(-1).p_izin.includes('dasbor_jual'));
+  assert.equal((await put('/api/akses/1', { kunci: 'master_order_unggah', nilai: true })).status, 200);
+  assert.ok(tulis.at(-1).p_izin.includes('dasbor_jual'));
+  assert.equal((await put('/api/akses/1', { kunci: 'master_dasbor_jual', nilai: false })).status, 200);
+  assert.ok(!tulis.at(-1).p_izin.includes('dasbor_jual'));
+  await put('/api/akses/1', { kunci: 'master_order_unggah', nilai: false });
+});
+
 test('izin Pantau saja tidak menyentuh Master setelah orangnya pernah diatur', async () => {
   sesi = { tipe: 'admin' }; tulis.length = 0;
   const res = await put('/api/akses/1', { kunci: 'hapus', nilai: true });
