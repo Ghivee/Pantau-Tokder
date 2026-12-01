@@ -19,6 +19,7 @@ const KATALOG = [
   { grup: 'Di dalam Office', butir: [
     { k: 'master_order_lihat', nama: 'Melihat order' },
     { k: 'master_order_unggah', nama: 'Mengunggah dan mencatat order' },
+    { k: 'master_order_ubah', nama: 'Mengubah, menghapus penjualan, dan membatalkan impor' },
     { k: 'master_konten_lihat', nama: 'Melihat konten' },
     { k: 'master_konten_kelola', nama: 'Mengelola konten' },
     { k: 'master_kas_catat', nama: 'Mencatat kas harian' },
@@ -31,6 +32,7 @@ const KUNCI = KATALOG.flatMap((g) => g.butir.map((b) => b.k));
 const MASTER = {
   master_order_lihat: 'order_lihat',
   master_order_unggah: 'order_unggah',
+  master_order_ubah: 'order_ubah',
   master_konten_lihat: 'konten_lihat',
   master_konten_kelola: 'konten_kelola',
   master_kas_catat: 'kas_catat',
@@ -58,8 +60,8 @@ function awal(peran, lihatUang) {
   o.web_pantau = true;
   o.web_master = true;
   o.web_telprom = true;
-  // Kas dan dashboard penjualan (berisi omzet) hanya berlaku bila pemilik mencentangnya.
-  for (const k of Object.keys(MASTER)) o[k] = !['master_kas_catat', 'master_dasbor_jual'].includes(k);
+  // Kas, ubah/hapus penjualan, dan dashboard penjualan (berisi omzet) hanya berlaku bila pemilik mencentangnya.
+  for (const k of Object.keys(MASTER)) o[k] = !['master_kas_catat', 'master_dasbor_jual', 'master_order_ubah'].includes(k);
   return o;
 }
 
