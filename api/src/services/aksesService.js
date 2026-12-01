@@ -33,6 +33,7 @@ async function daftar() {
   const [rows, ctx] = await Promise.all([db.query(AMBIL).then((r) => r.rows), konteks()]);
   return {
     katalog: KATALOG,
+    staf: [...am.STAFF],
     master: { terbaca: !!ctx.aktual, galat: ctx.galatMaster },
     karyawan: rows.map((row) => {
       const r = lengkapi(row, ctx);
@@ -56,6 +57,7 @@ const berurutan = (fn) => { const hasil = antrean.then(fn); antrean = hasil.catc
 async function ubah(editorId, kunci, nilai) {
   if (!KUNCI.includes(kunci)) throw Object.assign(new Error('Izin tidak dikenal'), { status: 400 });
   if (typeof nilai !== 'boolean') throw Object.assign(new Error('Nilai harus benar atau salah'), { status: 400 });
+  await am.segarkanStaf();
   const rows = (await db.query(AMBIL)).rows;
   const row = rows.find((r) => r.id === editorId);
   if (!row) throw Object.assign(new Error('Karyawan tidak ditemukan'), { status: 404 });
@@ -92,9 +94,10 @@ async function ubah(editorId, kunci, nilai) {
   return { izin, sinkron };
 }
 
-// Memetakan satu karyawan Pantau ke akun Master-nya ('via' | 'deni' | null). Satu akun Master hanya untuk satu orang.
+// Memetakan satu karyawan Pantau ke akun Master-nya (kunci akun atau null). Satu akun Master hanya untuk satu orang.
 async function pilihAkunMaster(editorId, akun) {
   const nilai = akun === '' || akun == null ? null : String(akun).toLowerCase();
+  await am.segarkanStaf();
   if (nilai !== null && !am.STAFF.includes(nilai)) throw Object.assign(new Error('Akun Office tidak dikenal'), { status: 400 });
   const rows = (await db.query(AMBIL)).rows;
   if (!rows.find((r) => r.id === editorId)) throw Object.assign(new Error('Karyawan tidak ditemukan'), { status: 404 });
@@ -113,6 +116,7 @@ async function pilihAkunMaster(editorId, akun) {
 
 // Mengirim ulang izin Master semua orang (bila sebelumnya Master tidak terjangkau).
 async function sinkronSemua() {
+  await am.segarkanStaf();
   const rows = (await db.query(AMBIL)).rows;
   const hasil = [];
   for (const row of rows) {

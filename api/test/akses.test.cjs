@@ -51,6 +51,19 @@ const get = (p) => fetch(u + p, { headers: h });
 const put = (p, b) => fetch(u + p, { method: 'PUT', headers: h, body: JSON.stringify(b) });
 test.after(() => { srv.close(); global.fetch = asliFetch; });
 
+test('daftar karyawan Office dibaca dari database; bila fungsinya belum ada, daftar lama tetap dipakai', async () => {
+  const am = require('../src/services/aksesMasterService');
+  assert.deepEqual(await am.segarkanStaf(), ['via', 'deni']);
+  const sebelum = global.fetch;
+  global.fetch = async (url, o) => (String(url).endsWith('/rpc/daftar_staf')
+    ? { ok: true, status: 200, json: async () => [{ staff: 'deni' }, { staff: 'rani' }, { staff: 'via' }, { staff: 'Salah Format' }] }
+    : sebelum(url, o));
+  try {
+    assert.deepEqual(await am.segarkanStaf(), ['deni', 'rani', 'via']);
+    assert.equal(am.kunciStaff({ nama: 'Rani' }), 'rani');
+  } finally { global.fetch = sebelum; am.STAFF.splice(0, am.STAFF.length, 'via', 'deni'); }
+});
+
 test('karyawan tidak bisa membuka atau mengubah pengaturan akses', async () => {
   sesi = { tipe: 'karyawan', row: { id: 1, nama: 'Via', peran: 'editor', lihat_penghasilan: false, izin: null } };
   assert.equal((await get('/api/akses')).status, 403);
