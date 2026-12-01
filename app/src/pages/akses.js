@@ -23,11 +23,11 @@ export function aksesCard() {
   return `<section class="card" id="akses-karyawan">${kepala}
     ${x.master.terbaca ? '' : `<div class="notice" role="status"><span>Izin di Office belum terbaca${x.master.galat ? ': ' + esc(x.master.galat) : ''}. Mengubah izin Office untuk orang yang belum pernah diatur ditunda sampai Office terbaca.</span></div>`}
     ${x.karyawan.map((k) => `<div class="ak-orang"><div class="ak-nama"><b>${esc(k.nama)}</b><span id="ak-st-${k.id}">${statusSinkron(sk[k.id])}</span></div>
-      <div class="ak-grup"><h4>Akun Office orang ini</h4><div class="seg" role="group" aria-label="Akun Office untuk ${esc(k.nama)}">${[['', 'Tidak ada'], ['via', 'via'], ['deni', 'deni']].map(([v, l]) => `<button type="button" data-act="akses-akun" data-id="${k.id}" data-akun="${v}" aria-pressed="${(k.akun || '') === v}">${l}</button>`).join('')}</div>${k.akun ? '' : '<p class="muted">Belum dipetakan: orang ini tidak bisa masuk lewat Akun Tokder dan izin di dalam Office-nya tidak aktif.</p>'}</div>
+      <div class="ak-grup"><h4>Akun Office orang ini</h4><div class="seg" role="group" aria-label="Akun Office untuk ${esc(k.nama)}">${[['', 'Tidak ada'], ...(x.staf || ['via', 'deni']).map((s) => [s, s])].map(([v, l]) => `<button type="button" data-act="akses-akun" data-id="${k.id}" data-akun="${esc(v)}" aria-pressed="${(k.akun || '') === v}">${esc(l)}</button>`).join('')}</div>${k.akun ? '' : '<p class="muted">Belum dipetakan: orang ini tidak bisa masuk lewat Akun Tokder dan izin di dalam Office-nya tidak aktif.</p>'}</div>
       ${x.katalog.map((g) => `<div class="ak-grup"><h4>${esc(g.grup)}</h4><div class="ak-grid">${g.butir.map((b) => {
         const mati = b.k.startsWith('master_') && !k.akunMaster;
         return `<label class="ak-i${mati ? ' off' : ''}"><input type="checkbox" data-act="akses-izin" data-id="${k.id}" data-k="${esc(b.k)}" ${k.izin[b.k] ? 'checked' : ''} ${mati ? 'disabled' : ''}><span>${esc(b.nama)}</span></label>`;
-      }).join('')}</div>${g.grup === 'Di dalam Office' && !k.akunMaster ? '<p class="muted">Nama ini belum punya akun Office (saat ini hanya Via dan Deni).</p>' : ''}</div>`).join('')}
+      }).join('')}</div>${g.grup === 'Di dalam Office' && !k.akunMaster ? '<p class="muted">Pilih akun Office orang ini di atas. Akun baru dibuat di Supabase Office.</p>' : ''}</div>`).join('')}
     </div>`).join('')}
     <p class="muted" style="margin-top:10px">Izin "Di dalam Office" dikirim ke Office dan ditegakkan di sana. Izin lain ditegakkan di Tokder. Pemilik selalu boleh semuanya.</p></section>`;
 }
