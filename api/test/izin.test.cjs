@@ -34,6 +34,8 @@ test('belum pernah diatur: nilai awal dari aturan lama, tidak ada yang kehilanga
   assert.strictEqual(a.izin.master_order_lihat, true);
   assert.strictEqual(a.izin.master_dasbor_jual, false, 'dashboard penjualan tidak terbuka tanpa dicentang pemilik');
   assert.strictEqual(MASTER.master_dasbor_jual, 'dasbor_jual');
+  assert.strictEqual(a.izin.master_order_ubah, false, 'ubah dan hapus penjualan tidak terbuka tanpa dicentang pemilik');
+  assert.strictEqual(MASTER.master_order_ubah, 'order_ubah');
 });
 
 test('setelah diatur pemilik, izin tersimpan menang atas jabatan lama', () => {
