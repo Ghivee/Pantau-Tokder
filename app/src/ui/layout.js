@@ -28,9 +28,15 @@ export function renderNav() {
       ${S.session ? '' : '<button class="btn sm primary" data-act="login" style="border-radius:9px;padding:0 14px">Masuk</button>'}`;
   const tabs = TABS();
   const moreActive = !tabs.includes(INDUK[cur] || cur);
-  const sisa = sum(ROUTES.filter((r) => !tabs.includes(r.id) && bisaBuka(r) && menuGroups().some((g) => g.ids.includes(r.id))), (r) => badgeOf(r.id));
-  $('#tabbar').innerHTML = !S.session ? '' : tabs.map((id) => { const r = ROUTES.find((x) => x.id === id); return `<a href="${pathOf(id)}" ${id === (INDUK[cur] || cur) ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${r.short || routeLabel(r)}</span>${badgeOf(id) ? `<span class="count">${badgeOf(id) > 99 ? '99+' : badgeOf(id)}</span>` : ''}</a>`; }).join('') +
-    `<a href="/menu" ${moreActive ? 'aria-current="page"' : ''}>${icon('menu')}<span>Menu</span>${sisa ? `<span class="count">${sisa > 99 ? '99+' : sisa}</span>` : ''}</a>`;
+  const lain = ROUTES.filter((r) => !tabs.includes(r.id) && bisaBuka(r) && menuGroups().some((g) => g.ids.includes(r.id)));
+  const sisa = sum(lain, (r) => badgeOf(r.id));
+  const aktif = INDUK[cur] || cur;
+  const angka = (n) => (n ? `<span class="count">${n > 99 ? '99+' : n}</span>` : '');
+  const tautan = (r, kelas) => `<a href="${pathOf(r.id)}"${kelas ? ` class="${kelas}"` : ''} ${r.id === aktif ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${r.short || routeLabel(r)}</span>${angka(badgeOf(r.id))}</a>`;
+  // Di layar lebar bilah ini menjadi menu samping yang juga memuat isi halaman Menu (kelas "samping", tersembunyi di HP).
+  $('#tabbar').innerHTML = !S.session ? '' : tabs.map((id) => tautan(ROUTES.find((x) => x.id === id))).join('') +
+    lain.map((r) => tautan(r, 'samping')).join('') +
+    `<a href="/menu" class="ke-menu${lain.some((r) => r.id === aktif) ? ' diwakili' : ''}" ${moreActive ? 'aria-current="page"' : ''}>${icon('menu')}<span>Menu</span>${angka(sisa)}</a>`;
   $('#notice').innerHTML = S.offline && S.session && !S.error
     ? `<div class="notice" role="status"><b>Tanpa koneksi.</b> Menampilkan data tersimpan jam ${new Date(S.offline + WIB).toISOString().slice(11, 16)} WIB. <button class="btn sm ghost" data-act="retry">Coba lagi</button></div>`
     : S.warnings.length && !S.error
